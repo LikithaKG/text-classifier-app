@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Text Classifier (Black Theme)</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    body {
+      background: #111;
+      color: #f8f8f2;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .container {
+      background: #1e1e1e;
+      padding: 2rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 12px #000a;
+      max-width: 380px;
+      width: 90%;
+      text-align: center;
+    }
+    h2 {
+      margin: 0 0 1rem;
+      color: #80cbc4;
+      letter-spacing: 1px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 60px;
+      background: #222;
+      color: #eee;
+      border: 1px solid #444;
+      border-radius: 5px;
+      padding: 10px;
+      font-size: 1rem;
+      resize: vertical;
+      margin-bottom: 1rem;
+    }
+    button {
+      background: #263238;
+      color: #b9f6ca;
+      border: none;
+      border-radius: 4px;
+      padding: 0.6em 1.3em;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background: #37474f;
+    }
+    .result {
+      margin-top: 1.4rem;
+      padding: 1rem;
+      background: #232323;
+      border-radius: 8px;
+      text-align: left;
+      word-break: break-all;
+    }
+    .error {
+      color: #f76c6c;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Text Classifier</h2>
+    <textarea id="inputText" placeholder="Type your text here..."></textarea>
+    <br>
+    <button onclick="classify()">Classify</button>
+    <div id="output" class="result" style="display:none;"></div>
+    <div id="errorMsg" class="error"></div>
+  </div>
+  <script>
+    function classify() {
+      const text = document.getElementById("inputText").value;
+      document.getElementById("errorMsg").textContent = "";
+      document.getElementById("output").style.display = "none";
+      if (!text.trim()) {
+        document.getElementById("errorMsg").textContent = "Please enter some text.";
+        return;
+      }
+      fetch("/classify", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({text})
+      })
+      .then(r => r.json().then(data => ({status: r.status, data})))
+      .then(({status, data}) => {
+        if (status !== 200) {
+          document.getElementById("errorMsg").textContent = data.error || "Unknown error";
+        } else {
+          document.getElementById("output").style.display = "block";
+          document.getElementById("output").innerHTML =
+            `<b>Label:</b> ${data.label}<br>
+             <b>Score:</b> ${data.score}<br>
+             <b>Bullying Probability:</b> ${data.bullying_probability}`;
+        }
+      })
+      .catch(() => {
+        document.getElementById("errorMsg").textContent = "Network or server error.";
+      });
+    }
+  </script>
+</body>
+</html>
